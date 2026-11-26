@@ -1,0 +1,193 @@
+/*
+ * Keymap "tbk" para o Charybdis Mini sem fio (nice!nano, ZMK)
+ * Baseado no keymap do TBK Mini (Colemak-DH com home row mods).
+ *
+ * Diferenças em relação ao TBK:
+ *  - O Charybdis tem 5 colunas: a coluna externa de cada lado (posições
+ *    00/12/24 e 11/23/35) continua no keymap, mas não existe fisicamente.
+ *    Tudo o que estava nela também pode ser acessado por outro caminho:
+ *      Tab  -> polegar esquerdo externo (toque)
+ *      Esc  -> combo Q + W
+ *      Enter-> combo . + /
+ *      Shift-> polegar esquerdo do meio / home row mods
+ *  - A direita tem 2 polegares (o TBK tinha 3): o "Lower" (símbolos), que
+ *    ficava no polegar direito externo, passou para o polegar esquerdo
+ *    externo (segurar = Símbolos, tocar = Tab).
+ *  - Bluetooth: segure Símbolos (polegar esq.) + Setas (Espaço) ao mesmo tempo.
+ *  - Trackball: cliques por combos na fileira de baixo da esquerda
+ *    (Z+X esquerdo, X+C meio, C+D direito); segure D+V para rolar com a bola.
+ *  - As camadas 6 (SLOW) e 7 (SCROLL) são usadas pela trackball
+ *    (config/trackball/charybdis_pointer.dtsi), por isso ficam nesses números.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/mouse.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <behaviors/mouse_keys.dtsi>
+
+#define BASE    0
+#define SYM     1
+#define NAV     2
+#define NUM     3
+#define BT      4
+#define MOUSE   5
+#define SLOW    6
+#define SCROLL  7
+
+// ╭──────┬──────┬──────┬──────┬──────┬──────╮  ╭──────┬──────┬──────┬──────┬──────┬──────╮
+//    00     01     02     03    04      05        06     07     08     09     10     11
+// ├──────┼──────┼──────┼──────┼──────┼──────┤  ├──────┼──────┼──────┼──────┼──────┼──────┤
+//    12     13     14     15    16      17        18     19     20     21     22     23
+// ├──────┼──────┼──────┼──────┼──────┼──────┤  ├──────┼──────┼──────┼──────┼──────┼──────┤
+//    24     25     26     27    28      29        30     31     32     33     34     35
+// ╰──────┴──────┴──────┼──────┼──────┼──────┤  ├──────┼──────┼──────┴──────┴──────┴──────╯
+//                         36     37     38        39     40
+//                      ╰──────┴──────┴──────╯  ╰──────┴──────╯
+//  (colunas 00/12/24 e 11/23/35 não existem fisicamente no Charybdis 3x5)
+
+/ {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        bluetooth_layer {
+            if-layers = <SYM NAV>;
+            then-layer = <BT>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        combo_esc {
+            bindings = <&kp ESC>;
+            key-positions = <1 2>;              // Q + W
+            layers = <BASE>;
+            timeout-ms = <50>;
+        };
+
+        combo_enter {
+            bindings = <&kp ENTER>;
+            key-positions = <33 34>;            // . + /
+            layers = <BASE>;
+            timeout-ms = <50>;
+        };
+
+        combo_left_click {
+            bindings = <&mkp LCLK>;
+            key-positions = <25 26>;            // Z + X
+            timeout-ms = <50>;
+            require-prior-idle-ms = <150>;
+        };
+
+        combo_middle_click {
+            bindings = <&mkp MCLK>;
+            key-positions = <26 27>;            // X + C
+            timeout-ms = <50>;
+            require-prior-idle-ms = <150>;
+        };
+
+        combo_right_click {
+            bindings = <&mkp RCLK>;
+            key-positions = <27 28>;            // C + D
+            timeout-ms = <50>;
+            require-prior-idle-ms = <150>;
+        };
+
+        combo_scroll {
+            bindings = <&mo SCROLL>;            // segure D + V e mova a bola para rolar
+            key-positions = <28 29>;
+            layers = <BASE>;
+            timeout-ms = <50>;
+            require-prior-idle-ms = <150>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            display-name = "Base";
+            bindings = <
+// ╭──────────┬────────────┬────────────┬─────────────┬─────────────┬──────╮  ╭──────┬─────────────┬─────────────┬─────────────┬─────────────┬────────────╮
+    &kp TAB     &kp Q        &kp W        &kp F         &kp P         &kp B      &kp K   &kp L         &kp U         &kp Y         &kp P         &lt BT BSPC
+// ├──────────┼────────────┼────────────┼─────────────┼─────────────┼──────┤  ├──────┼─────────────┼─────────────┼─────────────┼─────────────┼────────────┤
+    &kp ESC     &mt LGUI A   &mt LALT R   &mt LCTRL S   &mt LSHFT T   &kp G      &kp M   &mt RSHFT N   &mt RCTRL E   &mt RALT I    &mt RGUI O    &kp ENTER
+// ├──────────┼────────────┼────────────┼─────────────┼─────────────┼──────┤  ├──────┼─────────────┼─────────────┼─────────────┼─────────────┼────────────┤
+    &kp LSHFT   &kp Z        &kp X        &kp C         &kp D         &kp V      &kp J   &kp H         &kp COMMA     &kp DOT       &kp FSLH      &kp ESC
+// ╰──────────┴────────────┴────────────┼─────────────┼─────────────┼──────┤  ├──────┼─────────────┼─────────────┴─────────────┴─────────────┴────────────╯
+                                          &lt SYM TAB   &kp LSHFT     &kp BSPC   &lt NUM TAB  &lt NAV SPACE
+            >;
+        };
+
+        sym_layer {
+            display-name = "Sym";
+            bindings = <
+    &kp TAB     &kp PLUS     &kp ASTRK    &kp LBRC      &kp RBRC      &kp SEMI   &kp PIPE   &kp AMPS   &kp DLLR   &kp TILDE  &trans     &kp BSPC
+    &trans      &kp UNDER    &kp MINUS    &kp LPAR      &kp RPAR      &kp GRAVE  &kp EQUAL  &kp LT     &kp GT     &kp APOS   &trans     &trans
+    &kp LSHFT   &kp AT       &kp PRCNT    &kp LBKT      &kp RBKT      &kp COLON  &kp QMARK  &kp HASH   &kp COLON  &kp EXCL   &trans     &trans
+                                          &trans        &trans        &trans     &trans     &trans
+            >;
+        };
+
+        nav_layer {
+            display-name = "Nav";
+            bindings = <
+    &kp TAB     &trans       &trans       &kp C_VOL_DN  &kp C_VOL_UP  &trans     &trans     &trans     &kp UP     &trans     &trans     &trans
+    &kp LCTRL   &trans       &trans       &trans        &trans        &trans     &trans     &kp LEFT   &kp DOWN   &kp RIGHT  &trans     &trans
+    &kp LSHFT   &trans       &trans       &trans        &trans        &trans     &trans     &trans     &trans     &trans     &trans     &trans
+                                          &trans        &trans        &trans     &trans     &trans
+            >;
+        };
+
+        num_layer {
+            display-name = "Num";
+            bindings = <
+    &kp TAB     &trans       &trans       &trans        &trans        &trans     &trans     &kp N7     &kp N8     &kp N9     &trans     &trans
+    &kp LCTRL   &trans       &trans       &trans        &trans        &trans     &trans     &kp N4     &kp N5     &kp N6     &trans     &trans
+    &kp LSHFT   &trans       &trans       &trans        &trans        &trans     &kp N0     &kp N1     &kp N2     &kp N3     &trans     &trans
+                                          &trans        &trans        &trans     &trans     &trans
+            >;
+        };
+
+        bt_layer {
+            display-name = "BT";
+            bindings = <
+    &trans      &studio_unlock &trans     &trans        &trans        &trans     &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &out OUT_TOG  &trans
+    &trans      &bt BT_CLR   &trans       &trans        &trans        &trans     &bt BT_PRV    &bt BT_NXT    &trans        &trans        &trans        &trans
+    &trans      &trans       &trans       &trans        &trans        &trans     &trans        &trans        &trans        &trans        &trans        &trans
+                                          &trans        &trans        &trans     &trans        &trans
+            >;
+        };
+
+        mouse_layer {
+            display-name = "Mouse";
+            bindings = <
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+                            &trans  &trans  &trans     &trans  &trans
+            >;
+        };
+
+        slow_layer {
+            display-name = "Slow";
+            bindings = <
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+                            &trans  &trans  &trans     &trans  &trans
+            >;
+        };
+
+        scroll_layer {
+            display-name = "Scroll";
+            bindings = <
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+    &trans  &trans  &trans  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+                            &trans  &trans  &trans     &trans  &trans
+            >;
+        };
+    };
+};
